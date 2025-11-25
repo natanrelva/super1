@@ -313,16 +313,11 @@
 					{/if}
 				</div>
 			</div>
-		</div>
-	</div>
-{/if}
 
-
-		<!-- Reviews Section -->
-		{#if service}
+			<!-- Reviews Section -->
 			<div class="lg:col-span-3 mt-8">
 				<ReviewsList providerId={service.provider_id} />
 			</div>
-		{/if}
+		</div>
 	</div>
-</div>
+{/if}

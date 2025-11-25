@@ -4,6 +4,8 @@ import jwt from '@fastify/jwt';
 import multipart from '@fastify/multipart';
 import dotenv from 'dotenv';
 import authRoutes from './routes/auth.js';
+import servicesRoutes from './routes/services.js';
+import availabilitiesRoutes from './routes/availabilities.js';
 import { authenticate } from './middleware/auth.js';
 
 dotenv.config();
@@ -32,6 +34,8 @@ fastify.decorate('authenticate', authenticate);
 
 // Routes
 await fastify.register(authRoutes);
+await fastify.register(servicesRoutes);
+await fastify.register(availabilitiesRoutes);
 
 // Health check
 fastify.get('/health', async () => {

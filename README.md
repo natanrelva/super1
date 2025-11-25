@@ -20,21 +20,31 @@ Sistema de marketplace para contratação de serviços de profissionais liberais
 ### Iniciar o projeto
 
 ```bash
-# Subir serviços (PostgreSQL, Redis, Elasticsearch)
+# 1. Subir serviços (PostgreSQL, Redis, Elasticsearch)
 docker-compose up -d
 
-# Backend
+# 2. Backend
 cd backend
 npm install
 npm run migrate
 npm run seed
 npm run dev
 
-# Frontend (em outro terminal)
+# 3. Frontend (em outro terminal)
 cd frontend
 npm install
 npm run dev
 ```
+
+### Credenciais de Teste
+
+**Prestador:**
+- Email: maria@example.com
+- Senha: 123456
+
+**Cliente:**
+- Email: cliente@example.com
+- Senha: 123456
 
 ## Estrutura do Projeto
 
@@ -62,6 +72,3 @@ mini-marketplace/
 - ✅ Contratar serviços
 - ✅ Escolher data/hora disponível
 
-## Licença
-
-MIT

@@ -7,7 +7,9 @@ import authRoutes from './routes/auth.js';
 import servicesRoutes from './routes/services.js';
 import availabilitiesRoutes from './routes/availabilities.js';
 import bookingsRoutes from './routes/bookings.js';
+import searchRoutes from './routes/search.js';
 import { authenticate } from './middleware/auth.js';
+import { initializeIndex, indexAllServices } from './services/searchService.js';
 
 dotenv.config();
 
@@ -38,6 +40,7 @@ await fastify.register(authRoutes);
 await fastify.register(servicesRoutes);
 await fastify.register(availabilitiesRoutes);
 await fastify.register(bookingsRoutes);
+await fastify.register(searchRoutes);
 
 // Health check
 fastify.get('/health', async () => {
@@ -47,6 +50,14 @@ fastify.get('/health', async () => {
 // Start server
 const start = async () => {
   try {
+    // Initialize Elasticsearch
+    await initializeIndex();
+    
+    // Index existing services
+    setTimeout(() => {
+      indexAllServices();
+    }, 2000);
+    
     const port = process.env.PORT || 3000;
     await fastify.listen({ port, host: '0.0.0.0' });
     console.log(`🚀 Server running on http://localhost:${port}`);

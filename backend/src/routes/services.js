@@ -29,6 +29,22 @@ export default async function servicesRoutes(fastify) {
     }
   });
 
+  // Get available cities
+  fastify.get('/cities', async (request, reply) => {
+    try {
+      const result = await pool.query(
+        `SELECT DISTINCT city, state 
+         FROM users 
+         WHERE role = 'provider' AND city IS NOT NULL 
+         ORDER BY city`
+      );
+      return reply.send({ cities: result.rows });
+    } catch (error) {
+      fastify.log.error(error);
+      return reply.code(500).send({ error: 'Internal server error' });
+    }
+  });
+
   // Create service (provider only)
   fastify.post('/services', {
     onRequest: [requireRole('provider')]
@@ -113,7 +129,7 @@ export default async function servicesRoutes(fastify) {
   // Get all services (public)
   fastify.get('/services', async (request, reply) => {
     try {
-      const { type, search } = request.query;
+      const { type, search, city, state } = request.query;
       
       let query = `
         SELECT s.*, st.name as service_type_name, st.icon as service_type_icon,
@@ -137,6 +153,16 @@ export default async function servicesRoutes(fastify) {
       if (search) {
         params.push(`%${search}%`);
         query += ` AND (s.name ILIKE $${params.length} OR s.description ILIKE $${params.length})`;
+      }
+      
+      if (city) {
+        params.push(city);
+        query += ` AND u.city ILIKE $${params.length}`;
+      }
+      
+      if (state) {
+        params.push(state);
+        query += ` AND u.state = $${params.length}`;
       }
       
       query += ' ORDER BY s.created_at DESC';

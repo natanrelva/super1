@@ -4,13 +4,16 @@
 
 	let services = [];
 	let serviceTypes = [];
+	let cities = [];
 	let loading = true;
 	let error = '';
 	let searchQuery = '';
 	let selectedType = '';
+	let selectedCity = '';
+	let selectedState = '';
 
 	onMount(async () => {
-		await loadServiceTypes();
+		await Promise.all([loadServiceTypes(), loadCities()]);
 		await loadServices();
 	});
 
@@ -20,6 +23,15 @@
 			serviceTypes = response.serviceTypes;
 		} catch (err) {
 			console.error('Error loading service types:', err);
+		}
+	}
+
+	async function loadCities() {
+		try {
+			const response = await api.get('/cities');
+			cities = response.cities;
+		} catch (err) {
+			console.error('Error loading cities:', err);
 		}
 	}
 
@@ -33,6 +45,8 @@
 			
 			if (selectedType) params.append('type', selectedType);
 			if (searchQuery) params.append('search', searchQuery);
+			if (selectedCity) params.append('city', selectedCity);
+			if (selectedState) params.append('state', selectedState);
 			
 			if (params.toString()) {
 				endpoint += '?' + params.toString();
@@ -64,7 +78,7 @@
 
 	<!-- Search and Filters -->
 	<div class="bg-white rounded-lg shadow p-6 mb-8">
-		<div class="grid md:grid-cols-3 gap-4">
+		<div class="grid md:grid-cols-4 gap-4 mb-4">
 			<div class="md:col-span-2">
 				<label for="search" class="block text-sm font-medium text-gray-700 mb-2">
 					Buscar serviços
@@ -95,11 +109,32 @@
 					{/each}
 				</select>
 			</div>
+
+			<div>
+				<label for="city" class="block text-sm font-medium text-gray-700 mb-2">
+					📍 Cidade
+				</label>
+				<select
+					id="city"
+					bind:value={selectedCity}
+					on:change={(e) => {
+						const selected = cities.find(c => c.city === e.target.value);
+						if (selected) selectedState = selected.state;
+						handleSearch();
+					}}
+					class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+				>
+					<option value="">Todas</option>
+					{#each cities as city}
+						<option value={city.city}>{city.city}, {city.state}</option>
+					{/each}
+				</select>
+			</div>
 		</div>
 
 		<button
 			on:click={handleSearch}
-			class="mt-4 px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+			class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
 		>
 			🔍 Buscar
 		</button>

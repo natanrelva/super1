@@ -99,26 +99,29 @@
 		<div class="grid md:grid-cols-3 gap-6 mb-8">
 			<a
 				href="/provider/services/new"
-				class="bg-indigo-600 text-white rounded-lg shadow p-6 hover:bg-indigo-700 transition-colors"
+				class="bg-indigo-600 text-white rounded-lg shadow p-6 hover:bg-indigo-700 transition-colors text-center"
 			>
-				<div class="text-3xl mb-2">➕</div>
-				<div class="font-semibold">Criar Novo Serviço</div>
+				<div class="text-4xl mb-2">➕</div>
+				<div class="font-semibold text-lg">Criar Novo Serviço</div>
+				<div class="text-sm opacity-90 mt-1">Adicione um novo serviço</div>
 			</a>
 
 			<a
 				href="/provider/services"
-				class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
+				class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow text-center"
 			>
-				<div class="text-3xl mb-2">📋</div>
-				<div class="font-semibold">Gerenciar Serviços</div>
+				<div class="text-4xl mb-2">📋</div>
+				<div class="font-semibold text-lg">Gerenciar Serviços</div>
+				<div class="text-sm text-gray-600 mt-1">Edite seus serviços</div>
 			</a>
 
 			<a
 				href="/provider/availabilities"
-				class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow"
+				class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow text-center"
 			>
-				<div class="text-3xl mb-2">📅</div>
-				<div class="font-semibold">Gerenciar Disponibilidade</div>
+				<div class="text-4xl mb-2">📅</div>
+				<div class="font-semibold text-lg">Disponibilidades</div>
+				<div class="text-sm text-gray-600 mt-1">Configure seus horários</div>
 			</a>
 		</div>
 

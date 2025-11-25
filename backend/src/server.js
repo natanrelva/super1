@@ -6,6 +6,7 @@ import dotenv from 'dotenv';
 import authRoutes from './routes/auth.js';
 import servicesRoutes from './routes/services.js';
 import availabilitiesRoutes from './routes/availabilities.js';
+import bookingsRoutes from './routes/bookings.js';
 import { authenticate } from './middleware/auth.js';
 
 dotenv.config();
@@ -36,6 +37,7 @@ fastify.decorate('authenticate', authenticate);
 await fastify.register(authRoutes);
 await fastify.register(servicesRoutes);
 await fastify.register(availabilitiesRoutes);
+await fastify.register(bookingsRoutes);
 
 // Health check
 fastify.get('/health', async () => {

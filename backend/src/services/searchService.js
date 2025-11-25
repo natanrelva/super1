@@ -134,3 +134,130 @@ export async function searchServices(query, filters = {}) {
     return [];
   }
 }
+
+export async function autocompleteServices(query) {
+  try {
+    if (!query || query.length < 2) {
+      return [];
+    }
+
+    const searchQuery = {
+      index: INDEX_NAME,
+      query: {
+        bool: {
+          must: [
+            {
+              multi_match: {
+                query,
+                fields: ['name^3', 'description', 'service_type_name^2'],
+                type: 'bool_prefix',
+                fuzziness: 'AUTO'
+              }
+            }
+          ],
+          filter: [{ term: { active: true } }]
+        }
+      },
+      size: 10,
+      _source: ['id', 'name', 'service_type_name', 'provider_name', 'city']
+    };
+
+    const response = await esClient.search(searchQuery);
+    
+    return response.hits.hits.map(hit => ({
+      id: hit._source.id,
+      name: hit._source.name,
+      service_type: hit._source.service_type_name,
+      provider: hit._source.provider_name,
+      city: hit._source.city,
+      score: hit._score
+    }));
+  } catch (error) {
+    console.error('❌ Error in autocomplete:', error.message);
+    return [];
+  }
+}
+
+export async function getFacets(query = '', filters = {}) {
+  try {
+    const must = [];
+    const filter = [{ term: { active: true } }];
+    
+    if (query) {
+      must.push({
+        multi_match: {
+          query,
+          fields: ['name^2', 'description', 'provider_name'],
+          fuzziness: 'AUTO'
+        }
+      });
+    }
+    
+    if (filters.service_type) {
+      filter.push({ term: { service_type_name: filters.service_type } });
+    }
+    
+    if (filters.city) {
+      filter.push({ term: { city: filters.city } });
+    }
+    
+    if (filters.state) {
+      filter.push({ term: { state: filters.state } });
+    }
+
+    const searchQuery = {
+      index: INDEX_NAME,
+      query: {
+        bool: {
+          must: must.length > 0 ? must : [{ match_all: {} }],
+          filter
+        }
+      },
+      size: 0,
+      aggs: {
+        service_types: {
+          terms: {
+            field: 'service_type_name',
+            size: 20
+          }
+        },
+        cities: {
+          terms: {
+            field: 'city',
+            size: 50
+          }
+        },
+        states: {
+          terms: {
+            field: 'state',
+            size: 30
+          }
+        }
+      }
+    };
+
+    const response = await esClient.search(searchQuery);
+    
+    return {
+      service_types: response.aggregations.service_types.buckets.map(b => ({
+        name: b.key,
+        count: b.doc_count
+      })),
+      cities: response.aggregations.cities.buckets.map(b => ({
+        name: b.key,
+        count: b.doc_count
+      })),
+      states: response.aggregations.states.buckets.map(b => ({
+        name: b.key,
+        count: b.doc_count
+      }))
+    };
+  } catch (error) {
+    console.error('❌ Error getting facets:', error.message);
+    return {
+      service_types: [],
+      cities: [],
+      states: []
+    };
+  }
+}

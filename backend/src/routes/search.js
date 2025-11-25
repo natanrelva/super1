@@ -1,4 +1,4 @@
-import { searchServices } from '../services/searchService.js';
+import { searchServices, autocompleteServices, getFacets } from '../services/searchService.js';
 import pool from '../database/connection.js';
 
 export default async function searchRoutes(fastify) {
@@ -35,6 +35,43 @@ export default async function searchRoutes(fastify) {
       }
       
       return reply.send({ services: [] });
+    } catch (error) {
+      fastify.log.error(error);
+      return reply.code(500).send({ error: 'Internal server error' });
+    }
+  });
+
+  // Autocomplete endpoint
+  fastify.get('/autocomplete', async (request, reply) => {
+    try {
+      const { q } = request.query;
+      
+      if (!q || q.length < 2) {
+        return reply.send({ suggestions: [] });
+      }
+      
+      const suggestions = await autocompleteServices(q);
+      
+      return reply.send({ suggestions });
+    } catch (error) {
+      fastify.log.error(error);
+      return reply.code(500).send({ error: 'Internal server error' });
+    }
+  });
+
+  // Facets endpoint
+  fastify.get('/facets', async (request, reply) => {
+    try {
+      const { q, type, city, state } = request.query;
+      
+      const filters = {};
+      if (type) filters.service_type = type;
+      if (city) filters.city = city;
+      if (state) filters.state = state;
+      
+      const facets = await getFacets(q, filters);
+      
+      return reply.send({ facets });
     } catch (error) {
       fastify.log.error(error);
       return reply.code(500).send({ error: 'Internal server error' });

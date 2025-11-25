@@ -3,6 +3,8 @@ import cors from '@fastify/cors';
 import jwt from '@fastify/jwt';
 import multipart from '@fastify/multipart';
 import dotenv from 'dotenv';
+import authRoutes from './routes/auth.js';
+import { authenticate } from './middleware/auth.js';
 
 dotenv.config();
 
@@ -24,6 +26,12 @@ await fastify.register(multipart, {
     fileSize: parseInt(process.env.MAX_FILE_SIZE) || 5242880 // 5MB
   }
 });
+
+// Decorate fastify with authenticate method
+fastify.decorate('authenticate', authenticate);
+
+// Routes
+await fastify.register(authRoutes);
 
 // Health check
 fastify.get('/health', async () => {

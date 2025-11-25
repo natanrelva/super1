@@ -42,7 +42,7 @@ npm run seed
 npm run dev
 ```
 
-O backend estará rodando em: **http://localhost:3000**
+O backend estará rodando em: **http://localhost:3001**
 
 ### 4. Configurar e rodar o Frontend
 
@@ -135,8 +135,8 @@ npm run migrate
 ```
 
 ### Frontend não conecta com backend
-- Verifique se o backend está rodando em http://localhost:3000
-- Verifique o arquivo `frontend/.env` se existe `PUBLIC_API_URL=http://localhost:3000`
+- Verifique se o backend está rodando em http://localhost:3001
+- Verifique o arquivo `frontend/.env` se existe `PUBLIC_API_URL=http://localhost:3001`
 
 ## Parar os Serviços
 

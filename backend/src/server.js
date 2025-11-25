@@ -8,6 +8,7 @@ import servicesRoutes from './routes/services.js';
 import availabilitiesRoutes from './routes/availabilities.js';
 import bookingsRoutes from './routes/bookings.js';
 import searchRoutes from './routes/search.js';
+import reviewsRoutes from './routes/reviews.js';
 import { authenticate } from './middleware/auth.js';
 import { initializeIndex, indexAllServices } from './services/searchService.js';
 
@@ -19,7 +20,11 @@ const fastify = Fastify({
 
 // Plugins
 await fastify.register(cors, {
-  origin: process.env.FRONTEND_URL || 'http://localhost:5173'
+  origin: [
+    'http://localhost:5173',
+    'http://localhost:5174',
+    process.env.FRONTEND_URL
+  ].filter(Boolean)
 });
 
 await fastify.register(jwt, {
@@ -41,6 +46,7 @@ await fastify.register(servicesRoutes);
 await fastify.register(availabilitiesRoutes);
 await fastify.register(bookingsRoutes);
 await fastify.register(searchRoutes);
+await fastify.register(reviewsRoutes);
 
 // Health check
 fastify.get('/health', async () => {

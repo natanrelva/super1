@@ -3,10 +3,12 @@
 	import { auth } from '$lib/stores/auth';
 	import { api } from '$lib/api';
 	import { goto } from '$app/navigation';
+	import ReviewForm from '$lib/components/ReviewForm.svelte';
 
 	let bookings = [];
 	let loading = true;
 	let filter = 'all';
+	let reviewingBooking = null;
 
 	onMount(async () => {
 		if (!$auth.user) {
@@ -145,16 +147,40 @@
 								{formatPrice(booking.total_price)}
 							</div>
 
-							{#if booking.status === 'confirmed'}
-								<button
-									on:click={() => cancelBooking(booking.id)}
-									class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 text-sm"
-								>
-									Cancelar
-								</button>
-							{/if}
+							<div class="flex flex-col gap-2">
+								{#if booking.status === 'confirmed'}
+									<button
+										on:click={() => cancelBooking(booking.id)}
+										class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 text-sm"
+									>
+										Cancelar
+									</button>
+								{/if}
+								
+								{#if booking.status === 'confirmed' && new Date(booking.booking_date) < new Date()}
+									<button
+										on:click={() => reviewingBooking = booking.id}
+										class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm"
+									>
+										⭐ Avaliar
+									</button>
+								{/if}
+							</div>
 						</div>
 					</div>
+					
+					<!-- Review Form -->
+					{#if reviewingBooking === booking.id}
+						<div class="mt-4 pt-4 border-t">
+							<ReviewForm 
+								bookingId={booking.id}
+								onSuccess={() => {
+									reviewingBooking = null;
+									alert('Avaliação enviada com sucesso!');
+								}}
+							/>
+						</div>
+					{/if}
 				</div>
 			{/each}
 		</div>

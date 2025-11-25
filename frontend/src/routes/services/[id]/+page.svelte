@@ -4,6 +4,7 @@
 	import { auth } from '$lib/stores/auth';
 	import { api } from '$lib/api';
 	import { goto } from '$app/navigation';
+	import ReviewsList from '$lib/components/ReviewsList.svelte';
 
 	let service = null;
 	let loading = true;
@@ -295,3 +296,13 @@
 		</div>
 	</div>
 {/if}
+
+
+		<!-- Reviews Section -->
+		{#if service}
+			<div class="lg:col-span-3 mt-8">
+				<ReviewsList providerId={service.provider_id} />
+			</div>
+		{/if}
+	</div>
+</div>

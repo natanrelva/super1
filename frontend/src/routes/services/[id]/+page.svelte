@@ -18,6 +18,7 @@
 	let bookingLoading = false;
 	let bookingError = '';
 	let bookingSuccess = false;
+	let currentDiscount = null;
 
 	$: serviceId = $page.params.id;
 
@@ -60,6 +61,20 @@
 
 	$: if (selectedVariation && selectedDate) {
 		loadAvailableSlots();
+		loadDiscount();
+	}
+
+	async function loadDiscount() {
+		if (!selectedDate) return;
+		
+		try {
+			const response = await api.get(
+				`/services/${serviceId}/discount-for-date?date=${selectedDate}`
+			);
+			currentDiscount = response.discount;
+		} catch (err) {
+			currentDiscount = null;
+		}
 	}
 
 	async function handleBooking() {
@@ -107,6 +122,11 @@
 		if (hours > 0 && mins > 0) return `${hours}h ${mins}min`;
 		if (hours > 0) return `${hours}h`;
 		return `${mins}min`;
+	}
+
+	function calculateFinalPrice(price) {
+		if (!currentDiscount) return price;
+		return price * (1 - currentDiscount.discount_percentage / 100);
 	}
 </script>
 

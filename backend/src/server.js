@@ -9,6 +9,7 @@ import availabilitiesRoutes from './routes/availabilities.js';
 import bookingsRoutes from './routes/bookings.js';
 import searchRoutes from './routes/search.js';
 import reviewsRoutes from './routes/reviews.js';
+import discountsRoutes from './routes/discounts.js';
 import { authenticate } from './middleware/auth.js';
 import { initializeIndex, indexAllServices } from './services/searchService.js';
 
@@ -47,6 +48,7 @@ await fastify.register(availabilitiesRoutes);
 await fastify.register(bookingsRoutes);
 await fastify.register(searchRoutes);
 await fastify.register(reviewsRoutes);
+await fastify.register(discountsRoutes);
 
 // Health check
 fastify.get('/health', async () => {

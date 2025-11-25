@@ -2,7 +2,6 @@
 	import { onMount } from 'svelte';
 	import { api } from '$lib/api';
 	import SearchAutocomplete from '$lib/components/SearchAutocomplete.svelte';
-	import SearchFacets from '$lib/components/SearchFacets.svelte';
 
 	let services = [];
 	let serviceTypes = [];
@@ -86,35 +85,75 @@
 		}} />
 	</div>
 
-	<div class="grid lg:grid-cols-4 gap-8">
-		<!-- Facets Sidebar -->
-		<div class="lg:col-span-1">
-			<SearchFacets 
-				bind:searchQuery
-				bind:selectedType
-				bind:selectedCity
-				onFilterChange={handleSearch}
-			/>
+	<!-- Filters -->
+	<div class="bg-white rounded-lg shadow p-6 mb-8">
+		<div class="grid md:grid-cols-3 gap-4">
+			<div>
+				<label for="type" class="block text-sm font-medium text-gray-700 mb-2">
+					Categoria
+				</label>
+				<select
+					id="type"
+					bind:value={selectedType}
+					on:change={handleSearch}
+					class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+				>
+					<option value="">Todas</option>
+					{#each serviceTypes as type}
+						<option value={type.id}>{type.icon} {type.name}</option>
+					{/each}
+				</select>
+			</div>
+
+			<div>
+				<label for="city" class="block text-sm font-medium text-gray-700 mb-2">
+					📍 Cidade
+				</label>
+				<select
+					id="city"
+					bind:value={selectedCity}
+					on:change={(e) => {
+						const selected = cities.find(c => c.city === e.target.value);
+						if (selected) selectedState = selected.state;
+						handleSearch();
+					}}
+					class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+				>
+					<option value="">Todas</option>
+					{#each cities as city}
+						<option value={city.city}>{city.city}, {city.state}</option>
+					{/each}
+				</select>
+			</div>
+
+			<div class="flex items-end">
+				<button
+					on:click={handleSearch}
+					class="w-full px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+				>
+					🔍 Buscar
+				</button>
+			</div>
 		</div>
+	</div>
 
-		<!-- Results -->
-		<div class="lg:col-span-3">
+	<!-- Results -->
 
-			<!-- Results -->
-			{#if loading}
-				<div class="text-center py-12">
-					<div class="text-gray-600">Carregando serviços...</div>
-				</div>
-			{:else if error}
-				<div class="bg-red-100 text-red-700 p-4 rounded-lg">
-					{error}
-				</div>
-			{:else if services.length === 0}
-				<div class="text-center py-12">
-					<div class="text-gray-600 text-lg">Nenhum serviço encontrado</div>
-				</div>
-			{:else}
-				<div class="grid md:grid-cols-2 gap-6">
+	<!-- Results -->
+	{#if loading}
+		<div class="text-center py-12">
+			<div class="text-gray-600">Carregando serviços...</div>
+		</div>
+	{:else if error}
+		<div class="bg-red-100 text-red-700 p-4 rounded-lg">
+			{error}
+		</div>
+	{:else if services.length === 0}
+		<div class="text-center py-12">
+			<div class="text-gray-600 text-lg">Nenhum serviço encontrado</div>
+		</div>
+	{:else}
+		<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
 			{#each services as service}
 				<a
 					href="/services/{service.id}"
@@ -159,11 +198,9 @@
 						</div>
 					</div>
 				</a>
-				{/each}
-			</div>
-		{/if}
+			{/each}
 		</div>
-	</div>
+	{/if}
 </div>
 
 <style>

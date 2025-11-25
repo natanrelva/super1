@@ -58,7 +58,7 @@ const start = async () => {
       indexAllServices();
     }, 2000);
     
-    const port = process.env.PORT || 3000;
+    const port = parseInt(process.env.PORT) || 3001;
     await fastify.listen({ port, host: '0.0.0.0' });
     console.log(`🚀 Server running on http://localhost:${port}`);
   } catch (err) {

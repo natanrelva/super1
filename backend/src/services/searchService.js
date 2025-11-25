@@ -10,25 +10,24 @@ export async function initializeIndex() {
     if (!exists) {
       await esClient.indices.create({
         index: INDEX_NAME,
-        body: {
-          mappings: {
-            properties: {
-              id: { type: 'integer' },
-              name: { type: 'text', analyzer: 'standard' },
-              description: { type: 'text', analyzer: 'standard' },
-              service_type_name: { type: 'keyword' },
-              provider_name: { type: 'text' },
-              city: { type: 'keyword' },
-              state: { type: 'keyword' },
-              active: { type: 'boolean' }
-            }
+        mappings: {
+          properties: {
+            id: { type: 'integer' },
+            name: { type: 'text', analyzer: 'standard' },
+            description: { type: 'text', analyzer: 'standard' },
+            service_type_name: { type: 'keyword' },
+            provider_name: { type: 'text' },
+            city: { type: 'keyword' },
+            state: { type: 'keyword' },
+            active: { type: 'boolean' }
           }
         }
       });
       console.log('✅ Elasticsearch index created');
     }
   } catch (error) {
-    console.error('❌ Error creating Elasticsearch index:', error);
+    console.error('❌ Error creating Elasticsearch index:', error.message);
+    // Continue mesmo se Elasticsearch falhar
   }
 }
 
@@ -115,15 +114,13 @@ export async function searchServices(query, filters = {}) {
     
     const searchQuery = {
       index: INDEX_NAME,
-      body: {
-        query: {
-          bool: {
-            must: must.length > 0 ? must : [{ match_all: {} }],
-            filter
-          }
-        },
-        size: 50
-      }
+      query: {
+        bool: {
+          must: must.length > 0 ? must : [{ match_all: {} }],
+          filter
+        }
+      },
+      size: 50
     };
     
     const response = await esClient.search(searchQuery);
@@ -133,7 +130,7 @@ export async function searchServices(query, filters = {}) {
       score: hit._score
     }));
   } catch (error) {
-    console.error('❌ Error searching services:', error);
+    console.error('❌ Error searching services:', error.message);
     return [];
   }
 }
